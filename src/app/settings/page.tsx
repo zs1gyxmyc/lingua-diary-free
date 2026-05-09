@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { useUser, SignInButton, useClerk } from "@clerk/nextjs";
+import { useAuthStore } from "@/stores/useAuthStore";
 import {
   getLanguages,
   addLanguage,
@@ -59,8 +60,8 @@ const PRESET_LANGS = [
 ];
 
 export default function SettingsPage() {
-  const { user, isLoaded } = useUser();
-  const { signOut } = useClerk();
+  const { user, isLoaded } = useAuthStore();
+  const router = useRouter();
   const loading = !isLoaded;
   const [languages, setLanguages] = useState<UserLanguage[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
@@ -171,12 +172,11 @@ export default function SettingsPage() {
           <div className="font-[family:var(--font-heading)] text-xl font-semibold text-[var(--color-text-primary)] mb-2">设置</div>
           <p className="text-sm text-[var(--color-text-muted)]">登录后自定义你的目标学习语种</p>
         </div>
-        <SignInButton mode="modal">
-          <motion.button whileTap={{ scale: 0.96 }}
+        <motion.button whileTap={{ scale: 0.96 }}
+            onClick={() => router.push("/login")}
             className="px-8 py-3 bg-[var(--color-primary)] text-white rounded-2xl font-semibold text-sm shadow-lg">
             登录
           </motion.button>
-        </SignInButton>
       </div>
     );
   }
@@ -504,7 +504,7 @@ export default function SettingsPage() {
               {/* Logout */}
               <div className="px-6 pb-2">
                 <motion.button whileTap={{ scale: 0.97 }}
-                  onClick={() => { signOut(); setShowAccount(false); }}
+                  onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); useAuthStore.getState().setUser(null); router.push("/login"); setShowAccount(false); }}
                   className="w-full py-3.5 rounded-2xl border border-red-200 text-red-500 text-sm font-semibold flex items-center justify-center gap-2 hover:bg-red-50 transition-colors">
                   <LogOut className="w-4 h-4" />
                   退出登录

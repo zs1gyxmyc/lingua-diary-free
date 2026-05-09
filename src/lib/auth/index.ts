@@ -1,29 +1,22 @@
-import { auth } from "@clerk/nextjs/server";
+import { cookies } from "next/headers";
+import { verifyToken } from "./jwt";
 import { NextResponse } from "next/server";
 
-export interface User {
-  id: string;
-}
+export async function requireAuth(): Promise<
+  { ok: true; user: { id: string; email: string } } |
+  { ok: false; response: NextResponse }
+> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("auth_token")?.value;
 
-export interface AuthResult {
-  ok: true;
-  user: User;
-  response?: never;
-}
-
-export interface AuthFailure {
-  ok: false;
-  response: NextResponse;
-  user?: never;
-}
-
-export async function requireAuth(): Promise<AuthResult | AuthFailure> {
-  const { userId } = await auth();
-  if (!userId) {
-    return {
-      ok: false,
-      response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
-    };
+  if (!token) {
+    return { ok: false, response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
   }
-  return { ok: true, user: { id: userId } };
+
+  const payload = verifyToken(token);
+  if (!payload) {
+    return { ok: false, response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+  }
+
+  return { ok: true, user: { id: payload.id, email: payload.email } };
 }

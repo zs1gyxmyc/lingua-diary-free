@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence, PanInfo } from "framer-motion";
-import { useUser, SignInButton } from "@clerk/nextjs";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { getDiaries, deleteDiary, updateDiary, type Diary } from "@/lib/api";
 import { Trash2, Pencil, X, Check, Clock, Lock, LockOpen, Eye, EyeOff, BarChart2, CalendarDays, ChevronLeft, Search, Crown, Download } from "lucide-react";
 import Link from "next/link";
@@ -539,7 +540,8 @@ function DiaryRow({
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function HistoryPage() {
-  const { user, isLoaded } = useUser();
+  const { user, isLoaded } = useAuthStore();
+  const router = useRouter();
   const loading = !isLoaded;
   const [diaries, setDiaries] = useState<Diary[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
@@ -669,10 +671,9 @@ export default function HistoryPage() {
           <div className="font-[family:var(--font-heading)] text-xl font-semibold text-[var(--color-text-primary)] mb-2">查看历史日记</div>
           <p className="text-sm text-[var(--color-text-muted)]">登录后查看你的所有学习记录</p>
         </div>
-        <SignInButton mode="modal">
-          <motion.button whileTap={{ scale: 0.96 }}
+        <motion.button whileTap={{ scale: 0.96 }}
+            onClick={() => router.push("/login")}
             className="px-8 py-3 bg-[var(--color-primary)] text-white rounded-2xl font-semibold text-sm shadow-lg">登录</motion.button>
-        </SignInButton>
       </div>
     );
   }

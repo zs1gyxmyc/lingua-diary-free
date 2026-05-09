@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { useUser, SignInButton } from "@clerk/nextjs";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { getVocabulary, deleteWord, type VocabWord } from "@/lib/api";
 import { Trash2, Volume2, BookOpen, ChevronLeft } from "lucide-react";
 import Link from "next/link";
@@ -25,7 +26,8 @@ function formatDate(iso: string) {
 }
 
 export default function VocabularyPage() {
-  const { user, isLoaded } = useUser();
+  const { user, isLoaded } = useAuthStore();
+  const router = useRouter();
   const loading = !isLoaded;
   const [words, setWords] = useState<VocabWord[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
@@ -79,12 +81,11 @@ export default function VocabularyPage() {
           <div className="font-[family:var(--font-heading)] text-xl font-semibold text-[var(--color-text-primary)] mb-2">生词本</div>
           <p className="text-sm text-[var(--color-text-muted)]">登录后收藏你遇到的生词</p>
         </div>
-        <SignInButton mode="modal">
-          <motion.button whileTap={{ scale: 0.96 }}
+        <motion.button whileTap={{ scale: 0.96 }}
+            onClick={() => router.push("/login")}
             className="px-8 py-3 bg-[var(--color-primary)] text-white rounded-2xl font-semibold text-sm shadow-lg">
             登录
           </motion.button>
-        </SignInButton>
       </div>
     );
   }

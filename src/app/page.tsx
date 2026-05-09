@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { useUser, SignInButton } from "@clerk/nextjs";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { getLanguages, translateDiary, type UserLanguage } from "@/lib/api";
 import { setPendingResult } from "@/lib/deck-store";
 import { LanguageChip } from "@/components/diary/language-chip";
@@ -32,7 +32,7 @@ function getDateLabel(isoOrEmpty: string) {
 }
 
 export default function HomePage() {
-  const { user, isLoaded } = useUser();
+  const { user, isLoaded } = useAuthStore();
   const loading = !isLoaded;
   const router = useRouter();
 
@@ -166,12 +166,11 @@ export default function HomePage() {
                 每一篇日记，都是一次外语学习的机会
               </div>
             </div>
-            <SignInButton mode="modal">
-              <motion.button whileTap={{ scale: 0.96 }}
-                className="px-8 py-3 bg-[var(--color-primary)] text-white rounded-2xl font-semibold text-sm tracking-wide shadow-lg">
-                登录开始
-              </motion.button>
-            </SignInButton>
+            <motion.button whileTap={{ scale: 0.96 }}
+              onClick={() => router.push("/login")}
+              className="px-8 py-3 bg-[var(--color-primary)] text-white rounded-2xl font-semibold text-sm tracking-wide shadow-lg">
+              登录开始
+            </motion.button>
           </div>
         ) : (
           <>

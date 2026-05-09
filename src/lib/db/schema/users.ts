@@ -5,12 +5,13 @@ export const users = pgTable(
   "users",
   {
     id: varchar("id", { length: 128 }).primaryKey(),
-    email: varchar("email", { length: 256 }).unique(),
+    email: varchar("email", { length: 256 }).unique().notNull(),
+    passwordHash: text("password_hash"),
     name: text("name"),
     avatarUrl: text("avatar_url"),
     isPremium: boolean("is_premium").notNull().default(false),
     premiumExpiresAt: timestamp("premium_expires_at"),
-    membershipTier: text("membership_tier").default("free"), // free | monthly | yearly | permanent
+    membershipTier: text("membership_tier").default("free"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },

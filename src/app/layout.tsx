@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
-import { ClerkProvider } from "@clerk/nextjs";
-import { UserSyncEffect } from "@/components/user-profile/user-sync-effect";
 import { Toaster } from "@/components/ui/sonner";
 import { SidebarNav } from "@/components/nav/sidebar-nav";
 import { SidebarProvider } from "@/lib/context/sidebar-context";
@@ -10,6 +8,7 @@ import { MainContent } from "@/components/nav/main-content";
 import { PageTopBar } from "@/components/nav/page-top-bar";
 import { ServiceWorkerRegistrar } from "@/components/pwa/service-worker-registrar";
 import { PodcastWrapper } from "@/components/podcast-wrapper";
+import { AuthProvider } from "@/components/user-profile/auth-provider";
 
 const notoSerifSC = Noto_Serif_SC({
   subsets: ["latin"],
@@ -50,18 +49,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider>
-      <html lang="zh-CN" className={notoSerifSC.variable}>
-        <head>
-          <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
-          <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-          <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
-          <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png" />
-          <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        </head>
-        <body>
+    <html lang="zh-CN" className={notoSerifSC.variable}>
+      <head>
+        <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
+        <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+      </head>
+      <body>
+        <AuthProvider>
           <ServiceWorkerRegistrar />
-          <UserSyncEffect />
           <SidebarProvider>
             <PodcastWrapper>
               <div className="flex min-h-svh bg-[var(--color-accent)]">
@@ -84,8 +82,8 @@ export default function RootLayout({
               },
             }}
           />
-        </body>
-      </html>
-    </ClerkProvider>
+        </AuthProvider>
+      </body>
+    </html>
   );
 }
